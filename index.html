@@ -206,13 +206,19 @@
   body.anonuevo .gb-tag{ background:var(--ny-navy); color:#F7E7B5; }
   body.anonuevo .gift-banner{ border:2px solid var(--ny-gold); }
   body.anonuevo .gb-price{ color:var(--ny-navy); }
-  .confetti{ position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:2; }
-  .confetti span{ position:absolute; top:-14px; width:8px; height:14px; border-radius:2px; opacity:.85; animation-name:confetti-fall; animation-timing-function:linear; animation-iteration-count:infinite; }
-  @keyframes confetti-fall{
-    0%{ transform:translate3d(0,0,0) rotate(0deg); }
-    100%{ transform:translate3d(30px,110vh,0) rotate(540deg); }
+  .fireworks{ position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:2; }
+  .fw-particle{ position:absolute; width:6px; height:6px; border-radius:50%; animation:fw-burst 1.4s ease-out forwards; }
+  .fw-flash{ position:absolute; width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; background:radial-gradient(circle, #FFF6D5 0%, rgba(201,162,74,.65) 45%, transparent 70%); animation:fw-flash .7s ease-out forwards; }
+  @keyframes fw-burst{
+    0%{ transform:translate(0,0) scale(1); opacity:1; }
+    75%{ opacity:.9; }
+    100%{ transform:translate(var(--dx), var(--dy)) scale(.2); opacity:0; }
   }
-  @media (prefers-reduced-motion: reduce){ .confetti{ display:none; } }
+  @keyframes fw-flash{
+    0%{ transform:scale(.2); opacity:.95; }
+    100%{ transform:scale(3.2); opacity:0; }
+  }
+  @media (prefers-reduced-motion: reduce){ .fireworks{ display:none; } }
 
   /* ===== Zoom de foto al tocarla ===== */
   .swatch img{ cursor:zoom-in; }
@@ -1208,25 +1214,43 @@
   });
 </script>
 
-<div class="snow" id="snow" aria<div class="confetti" id="confetti" aria-hidden="true"></div>
+<div class="fireworks" id="fireworks" aria-hidden="true"></div>
 <script>
-  // Confeti decorativo (solo modo año nuevo). Quitar este bloque para desactivarlo.
+  // Fuegos artificiales decorativos (solo modo año nuevo). Quitar este bloque para desactivarlo.
   (function(){
     if(!document.body.classList.contains('anonuevo')) return;
     if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const layer = document.getElementById('confetti');
-    const colors = ['#C9A24A','#F7E7B5','#1F2A44','#C9836C','#FFFFFF'];
-    for(let i=0;i<28;i++){
-      const s = document.createElement('span');
-      s.style.left = (Math.random()*100) + '%';
-      s.style.background = colors[i % colors.length];
-      s.style.animationDuration = (10 + Math.random()*12) + 's';
-      s.style.animationDelay = (-Math.random()*18) + 's';
-      layer.appendChild(s);
+    const layer = document.getElementById('fireworks');
+    const colors = ['#C9A24A','#C9836C','#E9C77A','#1F2A44','#8FA3BF'];
+    function burst(){
+      const x = 10 + Math.random()*80;
+      const y = 8 + Math.random()*40;
+      const flash = document.createElement('span');
+      flash.className = 'fw-flash';
+      flash.style.left = x + '%'; flash.style.top = y + '%';
+      layer.appendChild(flash);
+      const main = colors[Math.floor(Math.random()*colors.length)];
+      const n = 16;
+      for(let i=0; i<n; i++){
+        const p = document.createElement('span');
+        p.className = 'fw-particle';
+        const angle = (i/n) * Math.PI * 2 + Math.random()*0.3;
+        const dist = 60 + Math.random()*60;
+        p.style.left = x + '%'; p.style.top = y + '%';
+        p.style.setProperty('--dx', (Math.cos(angle)*dist).toFixed(1) + 'px');
+        p.style.setProperty('--dy', (Math.sin(angle)*dist).toFixed(1) + 'px');
+        p.style.background = Math.random() < 0.6 ? main : colors[Math.floor(Math.random()*colors.length)];
+        layer.appendChild(p);
+        setTimeout(()=>p.remove(), 1500);
+      }
+      setTimeout(()=>flash.remove(), 800);
     }
+    burst();
+    setInterval(burst, 1500);
   })();
 </script>
-omOverlay" aria-hidden="true">
+
+<div class="zoom-overlay" id="zoomOverlay" aria-hidden="true">
   <button class="zoom-close" id="zoomClose" aria-label="Cerrar">✕</button>
   <img id="zoomImg" alt="">
   <div class="zoom-name" id="zoomName"></div>
